@@ -1,8 +1,7 @@
 # Procare Connect
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
-[![Validate](https://github.com/ljmerza/ha-procare-connect/actions/workflows/validate.yaml/badge.svg)](https://github.com/ljmerza/ha-procare-connect/actions/workflows/validate.yaml)
-[![Tests](https://github.com/ljmerza/ha-procare-connect/actions/workflows/tests.yaml/badge.svg)](https://github.com/ljmerza/ha-procare-connect/actions/workflows/tests.yaml)
+[![CI](https://github.com/ljmerza/ha-procare-connect/actions/workflows/ci.yml/badge.svg)](https://github.com/ljmerza/ha-procare-connect/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/ljmerza/ha-procare-connect)](https://github.com/ljmerza/ha-procare-connect/releases)
 
 Home Assistant custom integration that turns your kids' daycare day from Procare Connect into sensors and events. You get daily counts for bottles, diapers, potty, meals and naps, the time of each last one, whether each child is signed in, and an event entity that fires for every new activity so you can build automations and notifications off it.

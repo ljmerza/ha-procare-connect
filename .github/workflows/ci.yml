@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * 0"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ljmerza/misc-actions/.github/workflows/ha-integration-ci.yml@v2
+    with:
+      # Oldest supported Home Assistant (hacs.json) and the latest the suite is pinned to.
+      test-matrix: >-
+        [{"name": "2026.3", "requirements-file": "requirements_test_min.txt"},
+         {"name": "2026.12", "requirements-file": "requirements_test.txt"}]
+      ruff: true
+      ruff-version: "0.17.6"
+      ruff-paths: custom_components tests script
+    secrets: inherit

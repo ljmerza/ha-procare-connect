@@ -1,0 +1,26 @@
+name: Release
+
+# Bump the version in manifest.json, then push a tag like v0.2.0. The tag must
+# match the manifest. The tests run, procare_connect.zip is built and the GitHub
+# release is created with the CHANGELOG.md section as its notes.
+on:
+  push:
+    tags: ["v*"]
+
+# Never cancel a release mid-publish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: ljmerza/misc-actions/.github/workflows/ha-integration-release.yml@v2
+    with:
+      test-matrix: >-
+        [{"name": "2026.3", "requirements-file": "requirements_test_min.txt"},
+         {"name": "2026.12", "requirements-file": "requirements_test.txt"}]
