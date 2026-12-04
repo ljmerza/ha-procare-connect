@@ -146,7 +146,7 @@ A child added to the Procare account shows up as a new device on the next poll. 
 
 ```bash
 uv venv --python 3.14 .venv
-VIRTUAL_ENV=.venv uv pip install -r requirements_test.txt ruff==0.15.10
+VIRTUAL_ENV=.venv uv pip install -r requirements_test.txt ruff==0.17.6
 .venv/bin/pytest
 .venv/bin/ruff check custom_components tests script
 ```
