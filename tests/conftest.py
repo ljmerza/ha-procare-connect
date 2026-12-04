@@ -11,8 +11,6 @@ from unittest.mock import AsyncMock, patch
 
 from freezegun.api import FrozenDateTimeFactory
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.syrupy import HomeAssistantSnapshotExtension
 from syrupy.assertion import SnapshotAssertion
 
 from custom_components.procare_connect import const, event as event_platform
@@ -21,6 +19,8 @@ from custom_components.procare_connect.const import DOMAIN
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
+
+from .ha_compat import HomeAssistantSnapshotExtension, MockConfigEntry
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

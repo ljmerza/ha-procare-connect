@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.procare_connect.api import (
     ProcareAuthError,
@@ -17,6 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
 from .conftest import EMAIL, USER_ID, FakeProcare
+from .ha_compat import MockConfigEntry
 
 USER_INPUT = {CONF_EMAIL: f"  {EMAIL} ", CONF_PASSWORD: "test-password"}
 

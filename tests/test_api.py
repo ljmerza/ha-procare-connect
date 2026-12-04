@@ -7,10 +7,6 @@ from unittest.mock import patch
 
 import aiohttp
 import pytest
-from pytest_homeassistant_custom_component.test_util.aiohttp import (
-    AiohttpClientMocker,
-    AiohttpClientMockResponse,
-)
 
 from custom_components.procare_connect import const
 from custom_components.procare_connect.api import (
@@ -24,6 +20,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .conftest import ALEX, EMAIL, HOST, USER_ID, load
+from .ha_compat import (
+    AiohttpClientMocker,
+    AiohttpClientMockResponse,
+)
 
 AUTH = const.AUTH_URL
 KIDS = f"{HOST}/api/web/parent/kids/"

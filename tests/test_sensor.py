@@ -7,7 +7,6 @@ from unittest.mock import patch
 
 from freezegun.api import FrozenDateTimeFactory
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
 from homeassistant.const import Platform, __version__ as HA_VERSION
@@ -15,10 +14,11 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
 from .conftest import ALEX, SAM, FakeProcare, activity
+from .ha_compat import MockConfigEntry, snapshot_platform
 
 # The registry's snapshot format changes between Home Assistant releases; the snapshots are
 # recorded with the version pinned in requirements_test.txt.
-SNAPSHOT_HA = "2026.10."
+SNAPSHOT_HA = "2026.12."
 
 
 @pytest.mark.skipif(

@@ -24,7 +24,7 @@ jobs:
           # Oldest supported Home Assistant (hacs.json) and the latest the suite is pinned to.
           - ha: "2026.3"
             requirements: requirements_test_min.txt
-          - ha: "2026.10"
+          - ha: "2026.12"
             requirements: requirements_test.txt
     steps:
       - name: Checkout
