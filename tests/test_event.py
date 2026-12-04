@@ -8,7 +8,6 @@ from typing import Any
 
 from freezegun.api import FrozenDateTimeFactory
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.procare_connect import event as event_platform
 from custom_components.procare_connect.api import ProcareConnectionError
@@ -17,6 +16,7 @@ from homeassistant.core import Event, EventStateChangedData, HomeAssistant, call
 from homeassistant.helpers.event import async_track_state_change_event
 
 from .conftest import ALEX, SAM, FakeProcare, activity
+from .ha_compat import MockConfigEntry, async_fire_time_changed
 
 ALEX_EVENT = "event.alex_daycare_activity"
 SAM_EVENT = "event.sam_daycare_activity"

@@ -16,9 +16,9 @@ Home Assistant custom integration (HACS) `procare_connect`. Polls the Procare Co
 
 ## Tests
 
-- `.venv/bin/pytest` (HA 2026.10 via `requirements_test.txt`) and `.venv-min/bin/pytest` (HA 2026.3 via `requirements_test_min.txt`). `.venv/bin/ruff check custom_components tests script`.
+- `.venv/bin/pytest` (HA 2026.12 via `requirements_test.txt`) and `.venv-min/bin/pytest` (HA 2026.3 via `requirements_test_min.txt`). `.venv/bin/ruff check custom_components tests script`.
 - `tests/conftest.py` patches `ProcareClient` methods with `FakeProcare`; API tests use `aioclient_mock`. Time is frozen at 2026-01-15 16:00 America/New_York with US units.
-- Snapshots (`tests/snapshots/`) are recorded on 2026.10 and skipped on other versions. Update with `--snapshot-update`.
+- Snapshots (`tests/snapshots/`) are recorded on 2026.12 and skipped on other versions. Update with `--snapshot-update`.
 - hassfest from the local core checkout: `cd ../core && PATH=$PWD/.venv/bin:$PATH .venv/bin/python -m script.hassfest --integration-path ../ha-procare-connect/custom_components/procare_connect`.
 
 ## Privacy

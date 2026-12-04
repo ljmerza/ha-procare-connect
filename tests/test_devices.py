@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-
 from custom_components.procare_connect import async_remove_config_entry_device
 from custom_components.procare_connect.const import DOMAIN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from .conftest import ALEX, SAM, FakeProcare, activity
+from .ha_compat import MockConfigEntry
 
 NEW_KID = "00000000-0000-4000-8000-000000000003"
 
