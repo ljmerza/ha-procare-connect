@@ -27,6 +27,8 @@ Home Assistant custom integration (HACS) `procare_connect`. Polls the Procare Co
 - Real captures go only in `captures/` (gitignored) and through `script/scrub_fixture.py`. Private terms go in `.scrub-denylist` (gitignored), which the scrubber and tests check against all committable files and commit messages.
 - Never write real children's, staff, school or tenant names, hosts or any real API data into code, tests, docs or commit messages.
 
-## Release
+## CI and release
 
-Push a `vX.Y.Z` tag. The release workflow runs the tests, writes the version into `manifest.json`, zips `custom_components/procare_connect/` as `procare_connect.zip` (named in `hacs.json`) and creates the GitHub release.
+Both workflows are thin callers of the reusable ones in `ljmerza/misc-actions`. `ci.yml` runs hassfest, HACS, `ruff check` (0.17.6) and the tests on HA 2026.3 and 2026.12. Keep its `test-matrix` in step with `release.yml`'s.
+
+To release, bump `version` in `manifest.json`, add a `## [X.Y.Z] - date` section to `CHANGELOG.md`, commit, and push a `vX.Y.Z` tag on that commit. The release workflow fails if the tag doesn't match the manifest. It runs the tests, zips `custom_components/procare_connect/` as `procare_connect.zip` (named in `hacs.json`) and creates the GitHub release with that CHANGELOG section as the notes.

@@ -1,6 +1,6 @@
 # Changelog
 
-Notable changes to Procare Connect. Versions follow semantic versioning, and the release workflow sets `manifest.json`'s version from the release tag.
+Notable changes to Procare Connect. Versions follow semantic versioning, and a release tag must match the version in `manifest.json`.
 
 ## [0.1.0] - 2026-10-28
 
