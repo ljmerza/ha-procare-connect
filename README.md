@@ -35,6 +35,8 @@ Copy `custom_components/procare_connect` into `<config>/custom_components/procar
 
 **Settings → Devices & services → Add integration → Procare Connect**, then sign in with the email and password you use for the Procare parent app or website. Each child on the account gets a device named `<first name> daycare`.
 
+If the account has two-factor authentication on, setup asks for a code next, from your authenticator app or sent by Procare as a text or email. That login is saved with the integration so restarts don't need a new code. When Procare ends it, Home Assistant asks you to sign in again with your password and a new code.
+
 If Procare starts rejecting the saved password, Home Assistant asks you to sign in again from the integration card.
 
 If your account belongs to more than one school, only the default school is read.

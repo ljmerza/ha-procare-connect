@@ -78,11 +78,16 @@ class FakeProcare:
         }
         self.user_id: str | None = USER_ID
         self.login = AsyncMock(side_effect=self._login)
+        self.send_mfa_code = AsyncMock()
+        self.verify_mfa = AsyncMock(side_effect=self._verify)
         self.get_kids = AsyncMock(side_effect=self._kids)
         self.get_activities = AsyncMock(side_effect=self._activities)
 
     async def _login(self) -> LoginResult:
         return LoginResult(user_id=self.user_id, base_url=f"{HOST}/api/web/")
+
+    async def _verify(self, method: str, code: str) -> LoginResult:
+        return LoginResult(user_id=self.user_id, base_url=f"{HOST}/api/web/", token="test-token-2")
 
     async def _kids(self) -> list[dict[str, Any]]:
         return copy.deepcopy(self.kids)
@@ -105,6 +110,8 @@ def procare() -> Generator[FakeProcare]:
     fake = FakeProcare()
     with (
         patch.object(ProcareClient, "async_login", fake.login),
+        patch.object(ProcareClient, "async_send_mfa_code", fake.send_mfa_code),
+        patch.object(ProcareClient, "async_verify_mfa", fake.verify_mfa),
         patch.object(ProcareClient, "async_get_kids", fake.get_kids),
         patch.object(ProcareClient, "async_get_activities", fake.get_activities),
     ):

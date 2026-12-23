@@ -2,7 +2,7 @@
 
 Reads PROCARE_EMAIL / PROCARE_PASSWORD from an env file (default `.env`, gitignored) and makes
 three requests, at least a second apart: login, kids, and today's activities for the first
-child. Never prints tokens, names, ids, hosts, comments or any other value from the payloads.
+child. An account with two-factor on is asked for its code on the terminal. Never prints tokens, names, ids, hosts, comments or any other value from the payloads.
 
     .venv/bin/python script/probe.py [path/to/file.env]
 
@@ -22,7 +22,11 @@ import aiohttp
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from custom_components.procare_connect.api import ProcareClient  # noqa: E402
+from custom_components.procare_connect.api import (  # noqa: E402
+    ProcareClient,
+    ProcareMfaRequiredError,
+)
+from custom_components.procare_connect.const import MFA_AUTHENTICATOR  # noqa: E402
 
 
 def read_env(path: Path) -> dict[str, str]:
@@ -61,8 +65,17 @@ async def main(env_path: Path) -> None:
 
         client._request = capture  # type: ignore[method-assign]
 
-        login = await client.async_login()
-        raw = bodies.get("login") or {}
+        try:
+            login = await client.async_login()
+            raw = bodies.get("login") or {}
+        except ProcareMfaRequiredError as err:
+            print("two-factor challenge keys:", sorted(bodies.get("login") or {}))
+            method = err.methods[0]
+            print("two-factor methods:", err.methods, "| using:", method)
+            if method != MFA_AUTHENTICATOR:
+                await client.async_send_mfa_code(method)
+            login = await client.async_verify_mfa(method, input("Two-factor code: ").strip())
+            raw = bodies.get("two-factor code") or {}
         sites = raw.get("sites") or []
         print("login top-level keys:", sorted(raw))
         print("login has user.id:", login.user_id is not None)

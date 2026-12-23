@@ -7,6 +7,16 @@ from typing import Final
 DOMAIN: Final = "procare_connect"
 
 AUTH_URL: Final = "https://online-auth.procareconnect.com/sessions/"
+MFA_SEND_URL: Final = "https://online-auth.procareconnect.com/mfa/one_time_passwords/send_otp/"
+MFA_VERIFY_URL: Final = "https://online-auth.procareconnect.com/mfa/one_time_passwords/verify/"
+
+# Two-factor methods, by Procare's own names. Authenticator codes come from the user's app;
+# for the others Procare has to be asked to send one.
+MFA_AUTHENTICATOR: Final = "authenticator"
+MFA_METHODS: Final = (MFA_AUTHENTICATOR, "sms", "email")
+
+# Stored with the login for accounts with two-factor on: a new login would need a new code.
+CONF_BASE_URL: Final = "base_url"
 
 CONF_SCAN_INTERVAL: Final = "scan_interval"
 # Hourly by default and never faster than 15 minutes: Procare's terms restrict automated access (README).

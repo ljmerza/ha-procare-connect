@@ -2,6 +2,11 @@
 
 Notable changes to Procare Connect. Versions follow semantic versioning, and a release tag must match the version in `manifest.json`.
 
+## [Unreleased]
+
+### Added
+- Two-factor authentication in setup and reauth, with codes from an authenticator app, text message or email. These accounts failed setup with "Couldn't reach Procare" before.
+
 ## [0.1.0] - 2026-10-28
 
 First version.

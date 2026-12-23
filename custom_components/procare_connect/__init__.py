@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, Platform
+from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, CONF_TOKEN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_time_change
 
 from .api import ProcareClient
-from .const import DOMAIN
+from .const import CONF_BASE_URL, DOMAIN
 from .coordinator import ProcareConfigEntry, ProcareCoordinator
 
 PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.EVENT, Platform.SENSOR]
@@ -18,7 +18,11 @@ PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.EVENT, Platform.SE
 async def async_setup_entry(hass: HomeAssistant, entry: ProcareConfigEntry) -> bool:
     """Set up Procare Connect from a config entry."""
     client = ProcareClient(
-        async_get_clientsession(hass), entry.data[CONF_EMAIL], entry.data[CONF_PASSWORD]
+        async_get_clientsession(hass),
+        entry.data[CONF_EMAIL],
+        entry.data[CONF_PASSWORD],
+        token=entry.data.get(CONF_TOKEN),
+        base_url=entry.data.get(CONF_BASE_URL),
     )
     coordinator = ProcareCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()
