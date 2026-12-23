@@ -15,12 +15,32 @@
       },
       "reauth_confirm": {
         "title": "Sign in again",
-        "description": "Procare rejected the saved login for {email}. Enter the current password.",
+        "description": "Procare no longer accepts the saved login for {email}. Enter the current password.",
         "data": {
           "password": "Password"
         },
         "data_description": {
           "password": "The parent account's password."
+        }
+      },
+      "mfa_method": {
+        "title": "Two-factor code",
+        "description": "This account has two-factor authentication on. Where should the code come from?",
+        "data": {
+          "method": "Method"
+        },
+        "data_description": {
+          "method": "Procare sends a code for text message and email."
+        }
+      },
+      "mfa": {
+        "title": "Two-factor code",
+        "description": "Enter the code from your authenticator app, or the one Procare just sent you.",
+        "data": {
+          "code": "Code"
+        },
+        "data_description": {
+          "code": "The single-use two-factor code."
         }
       }
     },
@@ -28,6 +48,9 @@
       "invalid_auth": "Procare rejected the email or password.",
       "cannot_connect": "Couldn't reach Procare. Try again in a few minutes.",
       "no_kids": "This Procare account has no children on it.",
+      "invalid_code": "Procare rejected that code. Enter a new one.",
+      "code_expired": "The two-factor sign-in expired. Start again.",
+      "code_not_sent": "Procare couldn't send a code. Try again in a few minutes.",
       "unknown": "Unexpected error. Check the Home Assistant log."
     },
     "abort": {
@@ -46,6 +69,15 @@
         "data_description": {
           "scan_interval": "Minutes between checks for new activities (15 to 180)."
         }
+      }
+    }
+  },
+  "selector": {
+    "mfa_method": {
+      "options": {
+        "authenticator": "Authenticator app",
+        "sms": "Text message",
+        "email": "Email"
       }
     }
   },

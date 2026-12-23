@@ -7,7 +7,7 @@ import json
 from custom_components.procare_connect.diagnostics import async_get_config_entry_diagnostics
 from homeassistant.core import HomeAssistant
 
-from .conftest import ALEX, EMAIL, USER_ID, load
+from .conftest import ALEX, EMAIL, HOST, USER_ID, load
 from .ha_compat import MockConfigEntry
 
 
@@ -52,3 +52,15 @@ async def test_diagnostics(hass: HomeAssistant, setup_entry: MockConfigEntry) ->
         assert item["id"] not in dumped
         if item["comment"]:
             assert item["comment"] not in dumped
+
+
+async def test_diagnostics_redacts_saved_login(
+    hass: HomeAssistant, setup_entry: MockConfigEntry
+) -> None:
+    """The token and host kept for two-factor accounts are redacted."""
+    hass.config_entries.async_update_entry(
+        setup_entry,
+        data={**setup_entry.data, "token": "test-token-2", "base_url": f"{HOST}/api/web/"},
+    )
+    diag = await async_get_config_entry_diagnostics(hass, setup_entry)
+    assert set(diag["entry"]["data"].values()) == {"**REDACTED**"}

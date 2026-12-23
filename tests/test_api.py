@@ -13,6 +13,9 @@ from custom_components.procare_connect.api import (
     ProcareAuthError,
     ProcareClient,
     ProcareConnectionError,
+    ProcareMfaCodeError,
+    ProcareMfaExpiredError,
+    ProcareMfaRequiredError,
     ProcareRateLimitError,
     ProcareResponseError,
 )
@@ -212,3 +215,118 @@ async def test_requests_are_spaced(
         await client.async_get_kids()
     assert len(waits) == 2
     assert all(0.9 < w <= 1.0 for w in waits)
+
+
+CHALLENGE = {
+    "access_to": "mfa_challenge",
+    "auth_token": "test-token-1",
+    "mfa_methods": [{"kind": "email"}, {"kind": "authenticator"}, {"kind": "carrier-pigeon"}],
+}
+
+
+def _verified() -> dict:
+    return {**load("login.json"), "access_to": "regular_requests", "auth_token": "test-token-2"}
+
+
+async def _challenged(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> ProcareClient:
+    """A client whose login stopped at the two-factor challenge."""
+    aioclient_mock.post(AUTH, json=CHALLENGE)
+    client = _client(hass)
+    with pytest.raises(ProcareMfaRequiredError):
+        await client.async_login()
+    return client
+
+
+@pytest.mark.parametrize(
+    ("challenge", "methods"),
+    [
+        (CHALLENGE, ["authenticator", "email"]),
+        ({**CHALLENGE, "mfa_methods": None}, ["authenticator"]),
+    ],
+)
+async def test_login_mfa_required(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, challenge: dict, methods: list[str]
+) -> None:
+    """A challenge is its own error, with the methods this client knows."""
+    aioclient_mock.post(AUTH, json=challenge)
+    with pytest.raises(ProcareMfaRequiredError) as exc:
+        await _client(hass).async_login()
+    assert exc.value.methods == methods
+    assert "test-token" not in str(exc.value)
+
+
+async def test_verify_mfa(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
+    """The code finishes the login, and requests use the new token."""
+    client = await _challenged(hass, aioclient_mock)
+    aioclient_mock.post(const.MFA_VERIFY_URL, json=_verified())
+    aioclient_mock.get(KIDS, json=load("kids.json"))
+    result = await client.async_verify_mfa("authenticator", "123456")
+    assert result.user_id == USER_ID
+    assert result.base_url == f"{HOST}/api/web/"
+    assert result.token == "test-token-2"
+    assert "test-token" not in repr(result)
+    _, _, body, headers = aioclient_mock.mock_calls[1]
+    assert body == {
+        "kind": "authenticator",
+        "otp_code": "123456",
+        "email": EMAIL,
+        "mfa_challenge_token": "test-token-1",
+    }
+    assert headers["Authorization"] == "Bearer test-token-1"
+    await client.async_get_kids()
+    assert aioclient_mock.mock_calls[2][3]["Authorization"] == "Bearer test-token-2"
+
+
+@pytest.mark.parametrize(
+    ("response", "error"),
+    [
+        ({"status": 422}, ProcareMfaCodeError),
+        ({"status": 401}, ProcareMfaExpiredError),
+        ({"status": 429}, ProcareRateLimitError),
+        ({"status": 500}, ProcareConnectionError),
+        ({"json": CHALLENGE}, ProcareResponseError),
+    ],
+)
+async def test_verify_mfa_errors(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, response: dict, error: type
+) -> None:
+    """A wrong code, an expired challenge and an unfinished login are told apart."""
+    client = await _challenged(hass, aioclient_mock)
+    aioclient_mock.post(const.MFA_VERIFY_URL, **response)
+    with pytest.raises(error):
+        await client.async_verify_mfa("authenticator", "123456")
+
+
+async def test_send_mfa_code(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
+    """Text and email codes are requested with the challenge token."""
+    client = await _challenged(hass, aioclient_mock)
+    aioclient_mock.post(const.MFA_SEND_URL, json={})
+    await client.async_send_mfa_code("email")
+    _, _, body, headers = aioclient_mock.mock_calls[1]
+    assert body == {
+        "kind": "email",
+        "value": "email",
+        "email": EMAIL,
+        "mfa_challenge_token": "test-token-1",
+    }
+    assert headers["Authorization"] == "Bearer test-token-1"
+
+
+async def test_saved_token(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
+    """A saved token is used without a login; once it's rejected the login needs a code."""
+    client = ProcareClient(
+        async_get_clientsession(hass),
+        EMAIL,
+        "test-password",
+        token="test-token-2",
+        base_url=f"{HOST}/api/web/",
+    )
+    aioclient_mock.get(KIDS, json=load("kids.json"))
+    assert len(await client.async_get_kids()) == 2
+    assert aioclient_mock.call_count == 1
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(KIDS, status=401)
+    aioclient_mock.post(AUTH, json=CHALLENGE)
+    with pytest.raises(ProcareMfaRequiredError):
+        await client.async_get_kids()
